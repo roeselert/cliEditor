@@ -129,9 +129,9 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 
 - Initial focus: file tree.
 - Clicking the tree, a tab, or an editor focuses it. Clicking a tab also activates it and focuses its editor.
-- `F6` / `Ctrl-H` cycle tree → editor → output (output only when visible); `Shift-F6` cycles backward.
+- `F6` / `Ctrl-B` cycle tree → editor → output (output only when visible); `Shift-F6` cycles backward.
 - Opening a file focuses the editor.
-- `Editor` uses `tab_behavior="indent"`; `Tab` inserts indentation, so use `F6` (or `Ctrl-H`) for pane focus.
+- `Editor` uses `tab_behavior="indent"`; `Tab` inserts indentation, so use `F6` (or `Ctrl-B`) for pane focus.
 
 ### Sizing and theming
 
@@ -152,7 +152,7 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 | `Ctrl-Q` | Quit (with unsaved prompt) | yes |
 | `Ctrl-L` | Toggle file tree visibility | yes |
 | `Ctrl-K` | Open keymap overlay | yes |
-| `F6` / `Ctrl-H` / `Shift-F6` | Cycle focus forward/back | yes |
+| `F6` / `Ctrl-B` / `Shift-F6` | Cycle focus forward/back | yes |
 | `F1` | Same as `Ctrl-K` (fallback) | yes |
 | Click | Focus tree/tab/editor | — |
 
@@ -215,8 +215,8 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 - Rebind TextArea's `ctrl+k` (delete to EOL) to `alt+k` in the `Editor` subclass.
 - Override `ctrl+a` in `Editor` to call `action_select_all`; `Home` still moves to line start.
 - `Ctrl-W` toggles soft wrap globally; close tabs with `Ctrl-T` (fallback `Alt-W` / `Ctrl-Shift-W`). TextArea's word-delete remains available via `Ctrl-Backspace`.
-- `Ctrl-Shift-S`, `Ctrl-Shift-F`, `Ctrl-Shift-W`, and `Ctrl-H` require a terminal that reports modified keys (Kitty, WezTerm, Ghostty, recent iTerm2). Keep `F4`/`F3`/`Alt-W`/`F6` fallbacks bound; `Ctrl-T` does not require modified-key reporting. A terminal that sends `Ctrl-H` as `0x08` delivers Backspace instead.
-- Avoid `Ctrl-M` (= `Enter`), `Ctrl-I` (= `Tab`), and `Ctrl-J` (= newline).
+- `Ctrl-Shift-S`, `Ctrl-Shift-F`, and `Ctrl-Shift-W` require a terminal that reports modified keys (Kitty, WezTerm, Ghostty, recent iTerm2). Keep `F4`/`F3`/`Alt-W` fallbacks bound; `Ctrl-T` does not require modified-key reporting.
+- Avoid `Ctrl-M` (= `Enter`), `Ctrl-I` (= `Tab`), `Ctrl-J` (= newline), `Ctrl-H` (= Backspace).
 
 ## 8. Feature behavior
 

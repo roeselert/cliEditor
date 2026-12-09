@@ -261,7 +261,7 @@ async def test_inactive_tab_text_is_readable(tmp_path: Path) -> None:
         assert inactive.rich_style.bgcolor != active.rich_style.bgcolor
 
 
-async def test_ctrl_h_cycles_focus_like_f6(tmp_path: Path) -> None:
+async def test_ctrl_b_cycles_focus_like_f6(tmp_path: Path) -> None:
     path = tmp_path / "a.py"
     path.write_text("x\n", encoding="utf-8")
     app = await start_app(tmp_path)
@@ -276,15 +276,15 @@ async def test_ctrl_h_cycles_focus_like_f6(tmp_path: Path) -> None:
         await pilot.pause()
         assert app.tree_focused()
 
-        await pilot.press("ctrl+h")
+        await pilot.press("ctrl+b")
         await pilot.pause()
         assert app.focused is app.editor_area.tabs
 
-        await pilot.press("ctrl+h")
+        await pilot.press("ctrl+b")
         await pilot.pause()
         assert editor.has_focus
 
-        await pilot.press("ctrl+h")
+        await pilot.press("ctrl+b")
         await pilot.pause()
         assert app.tree_focused()
 

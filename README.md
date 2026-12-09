@@ -127,7 +127,7 @@ uv run ruff check .
 | Click | Focus tree, tab, or editor |
 | `Ctrl-L` | Toggle file tree |
 | `Ctrl-K` / `F1` | Show keymap overlay |
-| `F6` / `Ctrl-H` / `Shift-F6` | Cycle focus between panes |
+| `F6` / `Ctrl-B` / `Shift-F6` | Cycle focus between panes |
 | `Ctrl-Q` | Quit (prompts for unsaved changes) |
 
 ## Mark mode
@@ -159,8 +159,8 @@ Output streams into the panel line by line. `Esc` stops the process (and its pro
 - **`Ctrl-A`** normally goes to line start in `TextArea`; it now selects all. `Home` still goes to line start.
 - **`Ctrl-X`** is cut, not close. Close tabs with `Ctrl-T`, `Alt-W`, or `Ctrl-Shift-W`.
 - **`Ctrl-C`** copies the editor selection; the terminal/Textual interrupt binding is not used while the editor has focus.
-- **`Ctrl-Shift-S` / `Ctrl-Shift-F` / `Ctrl-Shift-W` / `Ctrl-H`** need a terminal that reports modified keys (Kitty, WezTerm, Ghostty, recent iTerm2). `F4` / `F3` / `Alt-W` / `F6` are fallbacks. In a terminal that sends `Ctrl-H` as `0x08`, it arrives as Backspace instead.
-- Avoid `Ctrl-I` (= `Tab`) and `Ctrl-J` (= newline); terminals cannot distinguish them from navigation keys.
+- **`Ctrl-Shift-S` / `Ctrl-Shift-F` / `Ctrl-Shift-W`** need a terminal that reports modified keys (Kitty, WezTerm, Ghostty, recent iTerm2). `F4` / `F3` / `Alt-W` are fallbacks.
+- Avoid `Ctrl-I` (= `Tab`), `Ctrl-J` (= newline), and `Ctrl-H` (= Backspace); terminals cannot distinguish them from navigation keys.
 
 ## Deferred
 
