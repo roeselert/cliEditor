@@ -59,7 +59,7 @@ class EditorApp(App[None]):
         Binding("ctrl+l", "toggle_tree", "Toggle tree", priority=True),
         Binding("ctrl+k", "show_keymap", "Keymap", priority=True),
         Binding("f1", "show_keymap", "Keymap", priority=True),
-        Binding("f6", "focus_next", "Next pane", priority=True),
+        Binding("f6,ctrl+h", "focus_next", "Next pane", priority=True),
         Binding("shift+f6", "focus_previous", "Previous pane", priority=True),
         Binding("ctrl+f", "find", "Find"),
         Binding("ctrl+shift+f", "project_find", "Find in files"),

@@ -261,6 +261,34 @@ async def test_inactive_tab_text_is_readable(tmp_path: Path) -> None:
         assert inactive.rich_style.bgcolor != active.rich_style.bgcolor
 
 
+async def test_ctrl_h_cycles_focus_like_f6(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text("x\n", encoding="utf-8")
+    app = await start_app(tmp_path)
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        editor = await app.open_path(path)
+        assert editor is not None
+        await pilot.pause()
+        assert editor.has_focus
+
+        app.tree_pane.focus_tree()
+        await pilot.pause()
+        assert app.tree_focused()
+
+        await pilot.press("ctrl+h")
+        await pilot.pause()
+        assert app.focused is app.editor_area.tabs
+
+        await pilot.press("ctrl+h")
+        await pilot.pause()
+        assert editor.has_focus
+
+        await pilot.press("ctrl+h")
+        await pilot.pause()
+        assert app.tree_focused()
+
+
 async def test_find_bar_cycles_matches(tmp_path: Path) -> None:
     path = tmp_path / "a.py"
     path.write_text("hello world\nsecond hello\n", encoding="utf-8")
