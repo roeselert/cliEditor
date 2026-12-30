@@ -68,7 +68,7 @@ def test_fullscreen_tree(snap_compare) -> None:
     async def before(pilot) -> None:
         await pilot.pause()
         await app.open_path(root / "hello.py")
-        await pilot.press("alt+l")
+        await pilot.press("ctrl+l")
         await pilot.pause()
 
     assert snap_compare(app, terminal_size=(100, 30), run_before=before)

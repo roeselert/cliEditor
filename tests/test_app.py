@@ -394,19 +394,41 @@ async def test_tree_enter_and_filter_open_files(tmp_path: Path) -> None:
         assert app.tree_pane.filter_visible is False
 
 
-async def test_tree_fullscreen_toggle_and_restore(tmp_path: Path) -> None:
+async def test_tree_scrolls_horizontally_for_long_names(tmp_path: Path) -> None:
+    long_name = "a_really_long_filename_that_exceeds_the_tree_pane_width.py"
+    (tmp_path / long_name).write_text("x\n", encoding="utf-8")
+    app = await start_app(tmp_path)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await pilot.pause()
+        tree = app.tree_pane.tree
+        assert tree.max_scroll_x > 0
+        tree.scroll_to(x=5, animate=False)
+        await pilot.pause()
+        assert tree.scroll_x > 0
+
+        await pilot.press("ctrl+f")
+        await pilot.press("a", "_", "r", "e", "a", "l", "l", "y")
+        await pilot.pause()
+        filter_tree = app.tree_pane.filter_tree
+        assert filter_tree.max_scroll_x > 0
+
+
+async def test_tree_layout_cycles_split_fullscreen_hidden(tmp_path: Path) -> None:
     path = tmp_path / "a.py"
     path.write_text("a\n", encoding="utf-8")
     app = await start_app(tmp_path)
     async with app.run_test(size=(100, 30)) as pilot:
         await pilot.pause()
-        await app.open_path(path)
+        editor = await app.open_path(path)
+        assert editor is not None
         await pilot.pause()
+        assert app.tree_layout == "split"
         assert app.fullscreen_tree is False
         normal_width = app.tree_pane.size.width
 
-        await pilot.press("alt+l")
+        await pilot.press("ctrl+l")
         await pilot.pause()
+        assert app.tree_layout == "fullscreen"
         assert app.fullscreen_tree is True
         assert app.screen.has_class("-tree-fullscreen")
         assert app.tree_focused() is True
@@ -415,10 +437,19 @@ async def test_tree_fullscreen_toggle_and_restore(tmp_path: Path) -> None:
         assert app.query_one("#right").display is False
         assert app.output.display is False
 
-        await pilot.press("alt+l")
+        await pilot.press("ctrl+l")
         await pilot.pause()
+        assert app.tree_layout == "hidden"
         assert app.fullscreen_tree is False
         assert not app.screen.has_class("-tree-fullscreen")
+        assert app.tree_pane.display is False
+        assert app.query_one("#right").display is True
+        assert editor.has_focus
+
+        await pilot.press("ctrl+l")
+        await pilot.pause()
+        assert app.tree_layout == "split"
+        assert app.tree_pane.display is True
         assert app.tree_pane.size.width == normal_width
         assert app.query_one("#right").display is True
         assert app.tree_focused() is True
@@ -437,13 +468,14 @@ async def test_fullscreen_tree_opens_file_and_exits(tmp_path: Path) -> None:
             if getattr(child.data, "path", None) == path
         )
         tree.move_cursor(node)
-        await pilot.press("ctrl+shift+l")
+        await pilot.press("ctrl+l")
         await pilot.pause()
         assert app.fullscreen_tree is True
         assert app.tree_focused() is True
 
         await pilot.press("enter")
         await pilot.pause()
+        assert app.tree_layout == "split"
         assert app.fullscreen_tree is False
         assert app.active_path == path
         editor = app.editor_area.active_editor

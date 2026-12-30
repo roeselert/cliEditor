@@ -130,13 +130,13 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 - Initial focus: file tree.
 - Clicking the tree, a tab, or an editor focuses it. Clicking a tab also activates it and focuses its editor.
 - `F6` / `Ctrl-B` cycle tree → editor → output (output only when visible); `Shift-F6` cycles backward.
-- Opening a file focuses the editor and exits full-screen tree mode.
-- Full-screen tree mode is a runtime-only state (not persisted): the tree fills the width, the editor and output panes are hidden, focus stays in the tree, and toggling it off restores the previous tree width and visibility.
+- Opening a file focuses the editor and exits full-screen tree mode to split.
+- `Ctrl-L` cycles the tree layout split → full-screen → hidden → split. Full-screen is runtime-only (not persisted): the tree fills the width, the editor and output panes are hidden, focus stays in the tree, and leaving it restores the previous tree width. Session persistence stores hidden/split visibility and normal tree width.
 - `Editor` uses `tab_behavior="indent"`; `Tab` inserts indentation, so use `F6` (or `Ctrl-B`) for pane focus.
 
 ### Sizing and theming
 
-- Tree default width: 34 cells (session-restored). The divider is fixed; draggable resizing is deferred.
+- Tree default width: 34 cells (session-restored). The divider is fixed; draggable resizing is deferred. Long tree/filter lines scroll horizontally (`overflow-x: auto`, compact horizontal scrollbar).
 - If terminal is smaller than 20×20, replace the layout with a centered "Terminal too small" message; restore the layout when the terminal grows. Portrait and landscape terminals are both supported; portrait mode uses a slightly narrower tree and shorter output panel.
 - Dark theme by default. `TextArea.code_editor(..., theme="monokai", show_line_numbers=True, soft_wrap=<app line-wrap state>, tab_behavior="indent")`. Line wrap defaults to off and is toggled with `Ctrl-W`.
 - If tree-sitter support is missing, open the file as plain text instead of failing.
@@ -151,8 +151,7 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 | Key | Action | Priority |
 | --- | --- | --- |
 | `Ctrl-Q` | Quit (with unsaved prompt) | yes |
-| `Ctrl-L` | Toggle file tree visibility (exits full-screen tree first) | yes |
-| `Ctrl-Shift-L` / `Alt-L` | Toggle full-screen file tree (hides editor and output; opening a file restores the normal layout) | yes |
+| `Ctrl-L` | Cycle file tree layout: split → full-screen → hidden → split | yes |
 | `Ctrl-K` | Open keymap overlay | yes |
 | `F6` / `Ctrl-B` / `Shift-F6` | Cycle focus forward/back | yes |
 | `F1` | Same as `Ctrl-K` (fallback) | yes |

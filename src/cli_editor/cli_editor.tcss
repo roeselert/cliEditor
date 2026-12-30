@@ -19,6 +19,8 @@ Screen {
 #tree-pane #tree,
 #tree-pane #filter-tree {
     height: 1fr;
+    overflow-x: auto;
+    scrollbar-size-horizontal: 1;
 }
 
 #right {

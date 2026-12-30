@@ -56,14 +56,7 @@ class EditorApp(App[None]):
         Binding("alt+right", "next_tab", "Next tab", show=False),
         Binding("alt+left", "previous_tab", "Previous tab", show=False),
         Binding("ctrl+r", "run_file", "Run", priority=True),
-        Binding("ctrl+l", "toggle_tree", "Toggle tree", priority=True),
-        Binding(
-            "ctrl+shift+l,alt+l",
-            "toggle_tree_fullscreen",
-            "Full-screen tree",
-            priority=True,
-            show=False,
-        ),
+        Binding("ctrl+l", "cycle_tree_layout", "Tree layout", priority=True),
         Binding("ctrl+k", "show_keymap", "Keymap", priority=True),
         Binding("f1", "show_keymap", "Keymap", priority=True),
         Binding("f6,ctrl+b", "focus_next", "Next pane", priority=True),
@@ -98,8 +91,7 @@ class EditorApp(App[None]):
         self._tab_counter = 0
         self.mark_mode = False
         self.line_wrap = False
-        self.fullscreen_tree = False
-        self._pre_fullscreen_visible = True
+        self.tree_layout = "split"
         self._pre_fullscreen_width = None
         self._normal_tree_width = 34
         self.mark_anchor: tuple[int, int] = (0, 0)
@@ -189,6 +181,10 @@ class EditorApp(App[None]):
         return focused is not None and self.tree_pane in focused.ancestors_with_self
 
     @property
+    def fullscreen_tree(self) -> bool:
+        return self.tree_layout == "fullscreen"
+
+    @property
     def modal_open(self) -> bool:
         return len(self.screen_stack) > 1
 
@@ -244,8 +240,8 @@ class EditorApp(App[None]):
         path = path.expanduser().resolve()
         existing = self.path_to_tab.get(path)
         if existing:
-            if self.fullscreen_tree:
-                self.set_tree_fullscreen(False, focus=False)
+            if self.tree_layout == "fullscreen":
+                self.set_tree_layout("split", focus=False)
             self.editor_area.activate(existing)
             editor = self.editor_area.editor_for(existing)
             if editor is not None:
@@ -261,8 +257,8 @@ class EditorApp(App[None]):
             self.notify(str(error), severity="error")
             return None
 
-        if self.fullscreen_tree:
-            self.set_tree_fullscreen(False, focus=False)
+        if self.tree_layout == "fullscreen":
+            self.set_tree_layout("split", focus=False)
         self._tab_counter += 1
         tab_id = f"file-{self._tab_counter}"
         language = language_for_path(path)
@@ -563,50 +559,39 @@ class EditorApp(App[None]):
         elif self.mark_mode:
             self.cancel_mark_mode()
 
-    def set_tree_fullscreen(self, enabled: bool, *, focus: bool = True) -> None:
-        if enabled == self.fullscreen_tree:
+    def set_tree_layout(self, layout: str, *, focus: bool = True) -> None:
+        if layout == self.tree_layout:
             return
-        if enabled:
-            self._pre_fullscreen_visible = self.tree_pane.display
+        if self.tree_layout == "fullscreen":
+            self.screen.set_class(False, "-tree-fullscreen")
+            self.tree_pane.styles.width = self._pre_fullscreen_width
+        self.tree_layout = layout
+        if layout == "fullscreen":
             self._pre_fullscreen_width = self.tree_pane.styles.width
             self._normal_tree_width = self.tree_pane.size.width or 34
-            self.fullscreen_tree = True
             self.tree_pane.display = True
             self.tree_pane.styles.width = "1fr"
             self.screen.set_class(True, "-tree-fullscreen")
             if focus:
                 self.tree_pane.focus_tree()
-            return
-        self.fullscreen_tree = False
-        self.screen.set_class(False, "-tree-fullscreen")
-        self.tree_pane.styles.width = self._pre_fullscreen_width
-        self.tree_pane.display = self._pre_fullscreen_visible
-        if focus:
-            if self.tree_pane.display:
-                self.tree_pane.focus_tree()
-            else:
+        elif layout == "hidden":
+            self.tree_pane.display = False
+            if focus:
                 editor = self.editor_area.active_editor
                 if editor is not None:
                     editor.focus()
+        else:
+            self.tree_pane.display = True
+            if focus:
+                self.tree_pane.focus_tree()
 
-    def action_toggle_tree_fullscreen(self) -> None:
+    def action_cycle_tree_layout(self) -> None:
         if self.modal_open:
             return
-        self.set_tree_fullscreen(not self.fullscreen_tree)
+        order = ("split", "fullscreen", "hidden")
+        next_layout = order[(order.index(self.tree_layout) + 1) % len(order)]
+        self.set_tree_layout(next_layout)
         self.update_status()
-
-    def action_toggle_tree(self) -> None:
-        if self.modal_open:
-            return
-        if self.fullscreen_tree:
-            self.set_tree_fullscreen(False)
-            self.update_status()
-            return
-        self.tree_pane.display = not self.tree_pane.display
-        if not self.tree_pane.display:
-            editor = self.editor_area.active_editor
-            if editor is not None:
-                editor.focus()
         self.persist_session()
 
     def action_show_keymap(self) -> None:
@@ -818,12 +803,12 @@ class EditorApp(App[None]):
                     "scroll": [editor.scroll_offset.x, editor.scroll_offset.y],
                 }
             )
-        if self.fullscreen_tree:
+        if self.tree_layout == "fullscreen":
             width = self._normal_tree_width
-            tree_visible = self._pre_fullscreen_visible
+            tree_visible = True
         else:
             width = self.tree_pane.size.width or 34
-            tree_visible = self.tree_pane.display
+            tree_visible = self.tree_layout != "hidden"
         state = SessionState(
             root=self.root,
             active=str(self.active_path) if self.active_path else None,
@@ -846,6 +831,7 @@ class EditorApp(App[None]):
         except OSError:
             return
         if not state.tree_visible:
+            self.tree_layout = "hidden"
             self.tree_pane.display = False
         if state.tree_width:
             self.tree_pane.styles.width = state.tree_width

@@ -54,8 +54,7 @@ KEYMAP_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
         "Panes and app",
         [
             ("Click", "Focus tree, tab, or editor"),
-            ("Ctrl-L", "Toggle file tree"),
-            ("Ctrl-Shift-L / Alt-L", "Toggle full-screen file tree"),
+            ("Ctrl-L", "Cycle file tree: split / full-screen / hidden"),
             ("Ctrl-K / F1", "Show this keymap"),
             ("F6 / Ctrl-B / Shift-F6", "Cycle focus"),
             ("Ctrl-Q", "Quit"),
