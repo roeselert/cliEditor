@@ -186,3 +186,12 @@ Screen.-portrait #tree-pane {
 Screen.-portrait #output-pane {
     height: 8;
 }
+
+Screen.-tree-fullscreen #right,
+Screen.-tree-fullscreen #output-pane {
+    display: none;
+}
+
+Screen.-tree-fullscreen #tree-pane {
+    width: 1fr;
+}

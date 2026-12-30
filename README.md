@@ -65,7 +65,7 @@ uv run ruff check .
 - **Output panel** — bottom pane for `Ctrl-R` run results; hidden until something runs.
 - **Status bar** — path, language, dirty/mark state, run status, and cursor position.
 - Click the tree, a tab, or the editor to focus that pane.
-- `Ctrl-L` hides/shows the file tree. The tree width is fixed; resizing is deferred.
+- `Ctrl-L` hides/shows the file tree. `Ctrl-Shift-L` / `Alt-L` toggles the file tree full-screen (hides the editor and output; opening a file restores the normal layout). The tree width is fixed; resizing is deferred.
 - If the terminal is smaller than 20×20, the app shows a "Terminal too small" message instead of a broken layout. Portrait and landscape terminals are both supported; portrait mode uses a slightly narrower tree and shorter output panel.
 
 ## Keyboard shortcuts
@@ -126,6 +126,7 @@ uv run ruff check .
 | --- | --- |
 | Click | Focus tree, tab, or editor |
 | `Ctrl-L` | Toggle file tree |
+| `Ctrl-Shift-L` / `Alt-L` | Toggle full-screen file tree |
 | `Ctrl-K` / `F1` | Show keymap overlay |
 | `F6` / `Ctrl-B` / `Shift-F6` | Cycle focus between panes |
 | `Ctrl-Q` | Quit (prompts for unsaved changes) |

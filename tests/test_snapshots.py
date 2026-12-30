@@ -61,6 +61,19 @@ def test_find_bar(snap_compare) -> None:
     assert snap_compare(app, terminal_size=(100, 30), run_before=before)
 
 
+def test_fullscreen_tree(snap_compare) -> None:
+    root = snapshot_root()
+    app = EditorApp(root, use_session=False)
+
+    async def before(pilot) -> None:
+        await pilot.pause()
+        await app.open_path(root / "hello.py")
+        await pilot.press("alt+l")
+        await pilot.pause()
+
+    assert snap_compare(app, terminal_size=(100, 30), run_before=before)
+
+
 def test_keymap_overlay(snap_compare) -> None:
     root = snapshot_root()
     app = EditorApp(root, use_session=False)

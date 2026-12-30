@@ -394,6 +394,63 @@ async def test_tree_enter_and_filter_open_files(tmp_path: Path) -> None:
         assert app.tree_pane.filter_visible is False
 
 
+async def test_tree_fullscreen_toggle_and_restore(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text("a\n", encoding="utf-8")
+    app = await start_app(tmp_path)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await pilot.pause()
+        await app.open_path(path)
+        await pilot.pause()
+        assert app.fullscreen_tree is False
+        normal_width = app.tree_pane.size.width
+
+        await pilot.press("alt+l")
+        await pilot.pause()
+        assert app.fullscreen_tree is True
+        assert app.screen.has_class("-tree-fullscreen")
+        assert app.tree_focused() is True
+        assert app.tree_pane.size.width >= app.size.width - 1
+        assert app.tree_pane.size.width > normal_width
+        assert app.query_one("#right").display is False
+        assert app.output.display is False
+
+        await pilot.press("alt+l")
+        await pilot.pause()
+        assert app.fullscreen_tree is False
+        assert not app.screen.has_class("-tree-fullscreen")
+        assert app.tree_pane.size.width == normal_width
+        assert app.query_one("#right").display is True
+        assert app.tree_focused() is True
+
+
+async def test_fullscreen_tree_opens_file_and_exits(tmp_path: Path) -> None:
+    path = tmp_path / "a.py"
+    path.write_text("a\n", encoding="utf-8")
+    app = await start_app(tmp_path)
+    async with app.run_test(size=(100, 30)) as pilot:
+        await pilot.pause()
+        tree = app.tree_pane.tree
+        node = next(
+            child
+            for child in tree.root.children
+            if getattr(child.data, "path", None) == path
+        )
+        tree.move_cursor(node)
+        await pilot.press("ctrl+shift+l")
+        await pilot.pause()
+        assert app.fullscreen_tree is True
+        assert app.tree_focused() is True
+
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.fullscreen_tree is False
+        assert app.active_path == path
+        editor = app.editor_area.active_editor
+        assert editor is not None
+        assert editor.has_focus
+
+
 async def test_tree_right_expands_and_left_collapses(tmp_path: Path) -> None:
     subdir = tmp_path / "sub"
     subdir.mkdir()

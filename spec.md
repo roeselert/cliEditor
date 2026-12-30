@@ -130,7 +130,8 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 - Initial focus: file tree.
 - Clicking the tree, a tab, or an editor focuses it. Clicking a tab also activates it and focuses its editor.
 - `F6` / `Ctrl-B` cycle tree → editor → output (output only when visible); `Shift-F6` cycles backward.
-- Opening a file focuses the editor.
+- Opening a file focuses the editor and exits full-screen tree mode.
+- Full-screen tree mode is a runtime-only state (not persisted): the tree fills the width, the editor and output panes are hidden, focus stays in the tree, and toggling it off restores the previous tree width and visibility.
 - `Editor` uses `tab_behavior="indent"`; `Tab` inserts indentation, so use `F6` (or `Ctrl-B`) for pane focus.
 
 ### Sizing and theming
@@ -150,7 +151,8 @@ Use `Tabs` + `ContentSwitcher` directly (not `TabbedContent`) so tabs can be add
 | Key | Action | Priority |
 | --- | --- | --- |
 | `Ctrl-Q` | Quit (with unsaved prompt) | yes |
-| `Ctrl-L` | Toggle file tree visibility | yes |
+| `Ctrl-L` | Toggle file tree visibility (exits full-screen tree first) | yes |
+| `Ctrl-Shift-L` / `Alt-L` | Toggle full-screen file tree (hides editor and output; opening a file restores the normal layout) | yes |
 | `Ctrl-K` | Open keymap overlay | yes |
 | `F6` / `Ctrl-B` / `Shift-F6` | Cycle focus forward/back | yes |
 | `F1` | Same as `Ctrl-K` (fallback) | yes |

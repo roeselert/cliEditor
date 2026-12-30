@@ -20,6 +20,7 @@ class StatusBar(Static):
         dirty: bool,
         mark_mode: bool,
         wrap: bool,
+        fullscreen_tree: bool,
         run_status: str,
         row: int,
         column: int,
@@ -34,6 +35,8 @@ class StatusBar(Static):
             parts.append("WRAP")
         if mark_mode:
             parts.append("MARK")
+        if fullscreen_tree:
+            parts.append("TREE FULL")
         if run_status:
             parts.append(escape(run_status))
         parts.append(f"Ln {row + 1}, Col {column + 1}")
